@@ -34,7 +34,7 @@ const ev = async (x, ctx) => { const r = await send('Runtime.evaluate', { expres
 await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
 await send('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Bangkok' });
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-const load = async url => { await send('Page.navigate', { url }); for (let i = 0; i < 50; i++) { await sleep(200); if (await ev("document.readyState==='complete'")) break; } await ev('document.fonts.ready.then(()=>true)'); await sleep(200); };
+const load = async url => { await send('Page.navigate', { url }); for (let i = 0; i < 50; i++) { await sleep(200); if (await ev("document.readyState==='complete'")) break; } await ev('document.fonts.ready.then(()=>true)'); for (let i = 0; i < 50; i++) { if (await ev("!document.getElementById('ck-loader')")) break; await sleep(100); } await sleep(200); }; // รอหน้ารอโหลดไก่หายก่อน เหมือนคนรอก่อนกด
 const H = String.raw`
 window.$ = id => document.getElementById(id);
 window.typeIn = (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
