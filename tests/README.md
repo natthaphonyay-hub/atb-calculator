@@ -16,6 +16,8 @@ python3 tests/atb_oracle.py check /tmp/cases.json /tmp/new.json /tmp/old.json in
 
 ผ่านเมื่อ `mismatch_new` และ `mismatch_old` เป็น 0
 
+ถ้า `run-cases.mjs` หยุดพร้อมข้อความ `Detected unsettled top-level await` (เจอ 2026-11-23 ทั้ง v5.6 และ v5.7 เมื่อป้อน 20,000 โจทย์รอบเดียว) ให้แบ่งไฟล์โจทย์เป็นรอบละ 2,000 แล้วรวม `results` กับ `errs` ก่อนสั่ง `check`
+
 ## 2. กดใช้งานจริงและทดสอบในกรอบแบบ Google Sites
 
 ```sh

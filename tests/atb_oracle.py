@@ -42,7 +42,7 @@ def validate(c):
         n = js_number(str(v))
         return (False, (n == n) and float(n).is_integer() and n >= 1, n)
     r1, r2 = rd(c['d1']), rd(c['d2'])
-    if r2[0]: missing.append('ระยะที่ 2 (Total/End)')
+    if r1[0] and r2[0]: missing.append('ระยะเวลา (ใส่ระยะที่ 1 หรือ 2 ช่องใดก็ได้)')
     for r, name in ((r1, 'ระยะที่ 1'), (r2, 'ระยะที่ 2')):
         if r[0]: continue
         if not r[1]: errors.append(f'{name} ต้องเป็นจำนวนเต็มตั้งแต่ 1 {unit_word} ขึ้นไป')
@@ -62,7 +62,7 @@ def expected(c, sep):
     start = datetime.strptime(c['startDate'] + ' ' + c['startTime'], '%Y-%m-%d %H:%M')
     freq, mode = c['freq'], c['mode']
     d1 = int(c['d1']) if c['d1'] not in (None, '') else None
-    d2 = int(c['d2'])
+    d2 = int(c['d2']) if c['d2'] not in (None, '') else d1   # v5.8: an empty Total/End takes the Checkpoint as the end
     per_day = 24 / freq
     total = math.ceil(d2 * per_day) if mode == 'days' else d2
     sh = [shown(start + timedelta(hours=freq * i), i == 0) for i in range(total)]
@@ -172,6 +172,7 @@ def gen(n, seed):
         dose, unit = rnd.choice([('2', 'g'), ('1', 'g'), ('500', 'mg'), ('1.2', 'g'), ('4.5', 'g'), ('1,000', 'mg'), ('600', 'mg')])
         c = {'drug': drug, 'dose': dose, 'unit': unit, 'startDate': start.strftime('%Y-%m-%d'), 'startTime': start.strftime('%H:%M'),
              'freq': freq, 'mode': mode, 'd1': d1, 'd2': d2, 'checkDate': check.strftime('%Y-%m-%d'), 'checkTime': check.strftime('%H:%M')}
+        if rnd.random() < 0.1: c['d2'] = None   # v5.8: Checkpoint only (or nothing, when d1 is empty too)
         if rnd.random() < 0.3:   # break one or two things
             for _ in range(rnd.choice([1, 1, 2])):
                 what = rnd.choice(['drug', 'dose', 'dosebad', 'unit', 'date', 'time', 'd2empty', 'd1bad', 'd2bad', 'order', 'big'])
@@ -215,6 +216,8 @@ def check(cases_path, new_path, old_path, page_path):
         if exp['valid']:
             if exp['_shift'] or exp['_adminShift']:
                 stats['with_shift'] += 1
+            elif c['d2'] in (None, ''):   # v5.0 refused an empty Total/End, so there is nothing to compare
+                pass
             else:   # nothing at midnight: the new page must match v5.0 exactly
                 stats['old_compared'] += 1
                 o = old['results'][i]

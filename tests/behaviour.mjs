@@ -81,6 +81,11 @@ ok('checkpoint later than end is refused with a reason', await ev(`$('noteSectio
 await ev(`typeIn('duration1', '2.5')`);
 ok('a decimal duration is refused', await ev(`$('formStatus').textContent.includes('ระยะที่ 1 ต้องเป็นจำนวนเต็มตั้งแต่ 1 วัน ขึ้นไป')`));
 await ev(`typeIn('duration1', '5')`);
+await ev(`typeIn('duration2', '')`);
+ok('Total/End left empty: the Checkpoint becomes the end, the note still shows', await ev(`!$('noteSection').classList.contains('hidden') && $('formStatus').textContent === '' && $('noteContent').textContent.includes('ครบ 5 วัน Dose สุดท้าย') && $('summaryTotal').textContent === '15 Doses'`), await ev(`$('formStatus').textContent + '|' + $('summaryTotal').textContent`));
+await ev(`typeIn('duration1', '')`);
+ok('both durations empty: the note waits with a reason', await ev(`$('noteSection').classList.contains('hidden') && $('formStatus').textContent.includes('ยังขาด: ระยะเวลา')`), await ev(`$('formStatus').textContent`));
+await ev(`typeIn('duration1', '5'); typeIn('duration2', '7')`);
 await click('#btnDoses');
 ok('days -> doses converts 5/7 days at q8h to 15/21 doses', await ev(`$('duration1').value === '15' && $('duration2').value === '21' && $('btnDoses').getAttribute('aria-pressed') === 'true' && document.querySelector('.unit-suffix').textContent === 'dose'`), await ev(`$('duration1').value + '/' + $('duration2').value`));
 ok('conversion message shown in the page', await ev(`$('toast').classList.contains('show') && $('toast').textContent.includes('dose')`), await ev(`$('toast').textContent`));

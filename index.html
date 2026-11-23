@@ -1787,7 +1787,7 @@
         <div class="footer-info">
           <div class="footer-info-label">พัฒนาโดย</div>
           <div class="footer-info-org">DoseLogic</div>
-          <div class="footer-info-version">Version 5.7 | November 2026</div>
+          <div class="footer-info-version">Version 5.8 | November 2026</div>
           <div class="footer-info-version" style="opacity:1;margin-top:6px"><a href="https://natthaphonyay-hub.github.io/atb-calculator/manual/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">คู่มือการใช้</a></div>
         </div>
       </div>
@@ -1834,7 +1834,7 @@
        Never sends patient details. Off on file://, in headless or automated browsers and with ?nolog in the address.
        The defaults shown on opening are not logged; only orders someone typed. Any failure is ignored. */
     const LOG_URL = 'https://script.google.com/macros/s/AKfycbyelczLFGoo5j3icdHnCxg07gW3FbS3s95XX7grzbulcAfHgzEh0SByhl44W-89bs580A/exec';
-    const LOG_VER = '5.7';
+    const LOG_VER = '5.8';
     var logTimer = 0, logLastKey = '', logUserAt = 0;
     function logOn() {
       return !!LOG_URL && location.protocol === 'https:' && !navigator.webdriver
@@ -2086,7 +2086,8 @@
       const max = durationType === 'days' ? 365 : 2190;
       const r1 = readDuration('duration1');
       const r2 = readDuration('duration2');
-      if (r2.empty) missing.push('ระยะที่ 2 (Total/End)');
+      // Either box alone is enough (owner's call 2026-11-23): an empty Total/End takes the Checkpoint as the end.
+      if (r1.empty && r2.empty) missing.push('ระยะเวลา (ใส่ระยะที่ 1 หรือ 2 ช่องใดก็ได้)');
       [[r1, 'ระยะที่ 1'], [r2, 'ระยะที่ 2']].forEach(([r, name]) => {
         if (r.empty) return;
         if (!r.ok) errors.push(`${name} ต้องเป็นจำนวนเต็มตั้งแต่ 1 ${unitWord} ขึ้นไป`);
@@ -2142,7 +2143,7 @@
 
       const start = getStartDateTime();
       const freq = parseInt(document.getElementById('frequency').value);
-      const dur = parseInt(document.getElementById('duration2').value);
+      const dur = getDurations()[1];
       const totalDoses = durationType === 'days' ? Math.ceil(dur * (24 / freq)) : dur;
 
       let cur = new Date(start);
@@ -2287,6 +2288,12 @@
       return times.map(t => m > 0 ? `${t}.${String(m).padStart(2, '0')}` : t).join(', ');
     }
 
+    // [checkpoint, end]. With Total/End empty, the Checkpoint is the end, so the note and table show it once, as the end.
+    function getDurations() {
+      const [d1, d2] = ['duration1', 'duration2'].map(id => parseInt(document.getElementById(id).value));
+      return isNaN(d2) ? [d1, d1] : [d1, d2];
+    }
+
     function calculateCheckpoint(val) {
       const start = getStartDateTime();
       const freq = parseInt(document.getElementById('frequency').value);
@@ -2302,7 +2309,7 @@
       const start = getStartDateTime();
       if (!start) return '';
       const freq = parseInt(document.getElementById('frequency').value);
-      const [d1, d2] = ['duration1', 'duration2'].map(id => parseInt(document.getElementById(id).value));
+      const [d1, d2] = getDurations();
       const [c1, c2] = [calculateCheckpoint(d1), calculateCheckpoint(d2)];
       const freqLabel = FREQUENCY_OPTIONS.find(f => f.value === freq)?.label;
       const pad = 30, t1 = '\t', t2 = '\t\t';
@@ -2360,7 +2367,7 @@
         return;
       }
 
-      const [d1, d2] = ['duration1', 'duration2'].map(id => parseInt(document.getElementById(id).value));
+      const [d1, d2] = getDurations();
       const [c1, c2] = [calculateCheckpoint(d1), calculateCheckpoint(d2)];
       let ci1 = c1 && c1.index < schedule.length ? c1.index : -1;
       const ci2 = c2 && c2.index < schedule.length ? c2.index : -1;
