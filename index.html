@@ -1787,7 +1787,7 @@
         <div class="footer-info">
           <div class="footer-info-label">พัฒนาโดย</div>
           <div class="footer-info-org">DoseLogic</div>
-          <div class="footer-info-version">Version 5.6 | November 2026</div>
+          <div class="footer-info-version">Version 5.7 | November 2026</div>
           <div class="footer-info-version" style="opacity:1;margin-top:6px"><a href="https://natthaphonyay-hub.github.io/atb-calculator/manual/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">คู่มือการใช้</a></div>
         </div>
       </div>
@@ -1808,7 +1808,8 @@
       { name: "Clindamycin", dose: "600", unit: "mg" },
       { name: "Meropenem", dose: "1", unit: "g" },
       { name: "Cloxacillin", dose: "1", unit: "g" },
-      { name: "Tazocin (Piperacillin + tazobactam)", dose: "4.5", unit: "g" }
+      { name: "Tazocin (Piperacillin + tazobactam)", dose: "4.5", unit: "g" },
+      { name: "Vancomycin", dose: "1", unit: "g" }
     ];
 
     const FREQUENCY_OPTIONS = [
@@ -1833,7 +1834,7 @@
        Never sends patient details. Off on file://, in headless or automated browsers and with ?nolog in the address.
        The defaults shown on opening are not logged; only orders someone typed. Any failure is ignored. */
     const LOG_URL = 'https://script.google.com/macros/s/AKfycbyelczLFGoo5j3icdHnCxg07gW3FbS3s95XX7grzbulcAfHgzEh0SByhl44W-89bs580A/exec';
-    const LOG_VER = '5.6';
+    const LOG_VER = '5.7';
     var logTimer = 0, logLastKey = '', logUserAt = 0;
     function logOn() {
       return !!LOG_URL && location.protocol === 'https:' && !navigator.webdriver
