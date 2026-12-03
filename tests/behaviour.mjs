@@ -154,7 +154,7 @@ ok('reset works in the Sites-like sandbox (in-page confirm shows)', await inFram
 await clickFrame('#resetCancelBtn');
 await clickFrame('#copyNoteBtn');
 const copyState = await inFrame(`[document.getElementById('copyNoteBtn').textContent.trim(), document.getElementById('toast').textContent, document.getElementById('toast').classList.contains('show')]`);
-ok('copy gives visible feedback in the sandbox (Copied! or a message)', copyState[0].includes('Copied') || copyState[2], JSON.stringify(copyState));
+ok('copy gives visible feedback in the sandbox (คัดลอกแล้ว or a message)', copyState[0].includes('คัดลอกแล้ว') || copyState[2], JSON.stringify(copyState));
 ok('no native dialog attempts in the sandbox', !b.log.some(l => l.startsWith('DIALOG') || /Ignored call to '(alert|confirm)/.test(l)), b.log.filter(l => !l.includes('favicon')).slice(0, 4).join(' | '));
 s1.kill(); s2.kill();
 b.ws.close(); b.proc.kill();
