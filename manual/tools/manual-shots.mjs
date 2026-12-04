@@ -23,6 +23,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: 430, height: 900, devi
 await send('Page.navigate', { url });
 for (let i = 0; i < 60; i++) { await sleep(250); if (await ev("document.readyState==='complete'")) break; }
 await ev('document.fonts.ready.then(()=>true)');
+await ev("(document.getElementById('ck-loader')?.remove(), 1)"); // หน้ารอโหลดไก่ (เพิ่ม 2026-11-23) ไม่ให้ติดในรูปคู่มือ
 const HELP = String.raw`
 window.$h = s => document.querySelector(s);
 window.setv = (id, v, type) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event(type || 'input', { bubbles: true })); };
@@ -52,7 +53,7 @@ true`;
 await ev(HELP);
 const MERO = `order({ drug: 'Meropenem' })`;
 const shots = [
-  { name: 'a01-home', js: `order({}); setv('startDate', '2026-11-06', 'change'); setv('startTime', '10:00', 'change'); mark('#resetBtn', 1, 'IR'); mark('.manual-link', 2, -14, -14)`, clip: ['header.header', '#inputCard .card-header', '.form-row.triple'], pad: 0 },
+  { name: 'a01-home', js: `order({}); setv('startDate', '2026-11-06', 'change'); setv('startTime', '10:00', 'change'); mark('#resetBtn', 1, 'IR'); mark('.manual-link[target="_blank"]', 2, -14, -14); mark('.manual-link[target="_top"]', 3, -14, -14)`, clip: ['header.header', '#inputCard .card-header', '.form-row.triple'], pad: 0 },
   { name: 'a02-drug', js: `${MERO}; mark('#drugName', 1, 'IR'); mark('#dose', 2, 'IR'); mark('#unit', 3, 'IR'); markText('#autofillHint', 'ขนาดยา', 4)`, clip: ['#inputCard .card-header', '#autofillHint'] },
   { name: 'a03-start', js: `${MERO}; mark('#startDate', 1, 130, -18); mark('#startTime', 2, 125, -18); mark('#frequency', 3, 145, -18)`, clip: ['label[for=startDate]', '#frequency'] },
   { name: 'a04-duration', js: `${MERO}; mark('.duration-toggle', 1, 'R'); mark('#duration1', 2, 6, 15); mark('#duration2', 3, 6, 15)`, clip: ['.duration-box'] },
