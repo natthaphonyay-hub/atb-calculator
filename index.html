@@ -1370,6 +1370,36 @@
     input, textarea { caret-color: var(--primary); }
     a { text-underline-offset: 3px; }
 
+    /* ---------- ui-design check 2026-12-06: same theme, edges and small text dark enough to see ----------
+       field and button edges >= 3:1 (WCAG 1.4.11), small grey text >= 4.5:1 (WCAG 1.4.3), 44 px touch targets,
+       check date not cut off on a phone, note card header not breaking คัดลอก in two */
+    .form-input, .btn-outline { border-color: #8492a6; }
+    .form-input:focus { border-color: var(--primary); }
+    .progress-check-inputs input { border-color: #16a34a; }
+    .progress-check-inputs input:focus { border-color: var(--success); }
+    .duration-toggle { border: 1.5px solid var(--primary); box-shadow: none; }
+    .duration-toggle-btn.active { background: var(--primary-dark); }
+    .summary-label, .stat-unit { color: var(--text-secondary); }
+    .summary-item:nth-child(2) .summary-value { color: var(--primary-dark); }
+    .duration-toggle-btn, .toggle-btn { min-height: 44px; }
+    .footer a { padding: 12px 0; }
+    .btn-copy { white-space: nowrap; flex-shrink: 0; }
+    .card-header { gap: 10px; }
+    .duration-inputs, .progress-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 360px) { .progress-stats { min-width: 0; } .duration-inputs { grid-template-columns: minmax(0, 1fr); } }
+    /* the number in the Checkpoint / Total boxes vanished on a 320 phone (52 px padding both sides left no room) */
+    .unit-input input { padding: 14px 46px 14px 10px; }
+    .unit-suffix { right: 12px; }
+    .form-input, .duration-input-group input { min-width: 0; }
+    @media (max-width: 600px) {
+      .form-row, .form-row.triple { grid-template-columns: minmax(0, 1fr); }
+      .progress-check-inputs input[type="date"] { flex-basis: 100%; }
+    }
+    @media (max-width: 360px) {
+      .card-header { flex-wrap: wrap; }
+      .note-card .btn-copy { margin-left: auto; }
+    }
+
   </style>
 </head>
 <body>
