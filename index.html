@@ -1857,7 +1857,7 @@
         <div class="footer-info">
           <div class="footer-info-label">พัฒนาโดย</div>
           <div class="footer-info-org">DoseLogic</div>
-          <div class="footer-info-version">Version 5.8 | November 2026</div>
+          <div class="footer-info-version">Version 5.9 | December 2026</div>
           <div class="footer-info-version" style="opacity:1;margin-top:6px"><a href="https://natthaphonyay-hub.github.io/atb-calculator/manual/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">คู่มือการใช้</a></div>
         </div>
       </div>
@@ -1904,7 +1904,7 @@
        Never sends patient details. Off on file://, in headless or automated browsers and with ?nolog in the address.
        The defaults shown on opening are not logged; only orders someone typed. Any failure is ignored. */
     const LOG_URL = 'https://script.google.com/macros/s/AKfycbyelczLFGoo5j3icdHnCxg07gW3FbS3s95XX7grzbulcAfHgzEh0SByhl44W-89bs580A/exec';
-    const LOG_VER = '5.8';
+    const LOG_VER = '5.9';
     var logTimer = 0, logLastKey = '', logUserAt = 0;
     function logOn() {
       return !!LOG_URL && location.protocol === 'https:' && !navigator.webdriver
@@ -1931,12 +1931,19 @@
       try { ref = window.self !== window.top ? 'ฝังใน Sites' : (document.referrer ? new URL(document.referrer).hostname : 'เปิดตรง'); } catch { ref = 'ฝังใน Sites'; }
       logSend('visit', { tool: 'atb', w: window.innerWidth, ref });
     }
+    const LOG_UNITS = ['g', 'mg', 'IU', 'ml', 'tab'];
+    function logDrug(s) {
+      if (!s) return '';
+      const d = DRUG_DATA.find(x => x.name.toLowerCase() === s.toLowerCase());
+      return d ? d.name : 'กรอกเอง';
+    }
     function logSnapshot() {
       const val = id => document.getElementById(id).value.trim();
       const num = s => { const x = parseFloat(s); return Number.isFinite(x) ? x : ''; };
       const f = FREQUENCY_OPTIONS.find(o => o.value === parseInt(val('frequency')));
       return {
-        drug: val('drugName'), dose: val('dose'), unit: val('unit'), freq: f ? f.label : val('frequency'),
+        // text people type is never sent: a drug not in the list goes as 'กรอกเอง', dose as a number only, unit only from the list (v5.9)
+        drug: logDrug(val('drugName')), dose: num(val('dose')), unit: LOG_UNITS.includes(val('unit')) ? val('unit') : (val('unit') ? 'อื่นๆ' : ''), freq: f ? f.label : '',
         durType: durationType === 'days' ? 'วัน' : 'dose', d1: num(val('duration1')), d2: num(val('duration2')), total: schedule.length,
       };
     }
